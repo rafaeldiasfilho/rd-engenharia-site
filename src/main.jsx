@@ -9,30 +9,39 @@ import { findArea } from "./content/areas";
 import "./styles.css";
 import { inject, track } from "@vercel/analytics";
 
-inject();
+// Vercel Web Analytics exists only on Vercel. A Cloudflare Pages build sets CF_PAGES=1 (see vite.config.js);
+// there, Cloudflare Web Analytics, turned on in the Pages dashboard, counts the visits. It has no custom
+// events, so the WhatsApp click event below is not sent on Cloudflare Pages.
+const isVercelAnalyticsAvailable = !__HOSTED_ON_CLOUDFLARE_PAGES__;
 
 // Counts each click to WhatsApp (the only contact channel) as a "WhatsApp" event, with the page and
 // the part it came from (section, floating button, menu, footer). A single listener on the whole document.
 // Vercel Web Analytics custom events may require the Pro plan; without it, nothing breaks.
-document.addEventListener(
-  "click",
-  (e) => {
-    const a = e.target instanceof Element ? e.target.closest('a[href*="wa.me/"]') : null;
-    if (!a) return;
-    const section = a.closest("section[id], header, footer, nav, [data-origin]");
-    const origin =
-      a.dataset.origin ||
-      (a.classList.contains("whatsapp-float") ? "botao-flutuante" : "") ||
-      (section && (section.dataset?.origin || section.id || section.tagName.toLowerCase())) ||
-      "pagina";
-    try {
-      track("WhatsApp", { pagina: window.location.pathname, origem: origin, texto: (a.textContent || "").trim().slice(0, 60) });
-    } catch {
-      /* analytics is optional */
-    }
-  },
-  { capture: true },
-);
+function startVercelAnalytics() {
+  if (!isVercelAnalyticsAvailable) return;
+  inject();
+  document.addEventListener(
+    "click",
+    (e) => {
+      const a = e.target instanceof Element ? e.target.closest('a[href*="wa.me/"]') : null;
+      if (!a) return;
+      const section = a.closest("section[id], header, footer, nav, [data-origin]");
+      const origin =
+        a.dataset.origin ||
+        (a.classList.contains("whatsapp-float") ? "botao-flutuante" : "") ||
+        (section && (section.dataset?.origin || section.id || section.tagName.toLowerCase())) ||
+        "pagina";
+      try {
+        track("WhatsApp", { pagina: window.location.pathname, origem: origin, texto: (a.textContent || "").trim().slice(0, 60) });
+      } catch {
+        /* analytics is optional */
+      }
+    },
+    { capture: true },
+  );
+}
+
+startVercelAnalytics();
 
 const root = document.getElementById("root");
 const slug = window.location.pathname.replace(/^\/+|\/+$/g, "");

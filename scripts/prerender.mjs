@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createServer } from "vite";
+import { buildPrerenderedPagePath } from "./prerenderPaths.mjs";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
@@ -107,7 +108,7 @@ try {
       .replace("</head>", `    ${head}\n  </head>`)
       .replace('<div id="root"></div>', `<div id="root">${render(page)}</div>`);
 
-    const destination = path.join(dist, page.slug, "index.html");
+    const destination = buildPrerenderedPagePath(dist, page.slug);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, html);
   }
@@ -117,7 +118,7 @@ try {
     const htmlPrint = base
       .replace("</head>", `    <title>Lista de documentos | ${esc(area.name)} | RD Engenharia</title>\n    <meta name="robots" content="noindex, nofollow" />\n  </head>`)
       .replace('<div id="root"></div>', `<div id="root">${renderPrint(area)}</div>`);
-    const dest = path.join(dist, "imprimir", area.slug, "index.html");
+    const dest = buildPrerenderedPagePath(dist, `imprimir/${area.slug}`);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, htmlPrint);
   }
@@ -129,8 +130,7 @@ try {
 
   const htmlAdmin = base
     .replace("</head>", `    <title>Área interna | RD Engenharia</title>\n    <meta name="robots" content="noindex, nofollow" />\n  </head>`);
-  fs.mkdirSync(path.join(dist, "admin"), { recursive: true });
-  fs.writeFileSync(path.join(dist, "admin", "index.html"), htmlAdmin);
+  fs.writeFileSync(buildPrerenderedPagePath(dist, "admin"), htmlAdmin);
 
   // Home page: the same template (with the home title, description and JSON-LD), now with the rendered content.
   // It comes last because the template for the other pages was read from the original index.html above.

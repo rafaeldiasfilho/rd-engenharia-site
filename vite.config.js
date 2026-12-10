@@ -25,8 +25,12 @@ const faqJsonLd = () => ({
 });
 
 // "@/..." points to src/ (used by the components in src/components/ui).
+// Cloudflare Pages sets CF_PAGES=1 during its builds; main.jsx then skips Vercel Web Analytics.
 export default defineConfig({
   plugins: [react(), faqJsonLd()],
+  define: {
+    __HOSTED_ON_CLOUDFLARE_PAGES__: JSON.stringify(process.env.CF_PAGES === "1"),
+  },
   resolve: {
     alias: { "@": path.resolve(root, "src") },
   },
