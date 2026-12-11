@@ -12,3 +12,4 @@ recordings/*.png
 .env
 .env.local
 .env.*.local
+.wrangler/

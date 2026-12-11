@@ -11,6 +11,7 @@ import {
   convertVercelSourceToCloudflarePath,
   ERROR_POLICY_DIRECTIVE_MISSING,
   ERROR_UNSUPPORTED_SOURCE_PATTERN,
+  isCloudflareBuild,
 } from "../../scripts/cloudflareConfig.mjs";
 
 const projectVercelConfig = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
@@ -86,5 +87,27 @@ describe("_redirects built from the project's vercel.json", () => {
   it("uses 302 for a redirect that is not permanent", () => {
     const temporaryRedirects = buildCloudflareRedirectsFile({ redirects: [{ source: "/a", destination: "/b", permanent: false }] });
     expect(temporaryRedirects).toContain("/a /b 302");
+  });
+});
+
+describe("isCloudflareBuild", () => {
+  it("is true on a Cloudflare Pages build", () => {
+    expect(isCloudflareBuild({ CF_PAGES: "1" })).toBe(true);
+  });
+
+  it("is true on a Workers Builds build", () => {
+    expect(isCloudflareBuild({ WORKERS_CI: "1", CI: "true" })).toBe(true);
+  });
+
+  it("is false on a Vercel build", () => {
+    expect(isCloudflareBuild({ VERCEL: "1", CI: "1" })).toBe(false);
+  });
+
+  it("is false with no build variables", () => {
+    expect(isCloudflareBuild({})).toBe(false);
+  });
+
+  it("is false when the variables hold another value", () => {
+    expect(isCloudflareBuild({ CF_PAGES: "0", WORKERS_CI: "" })).toBe(false);
   });
 });

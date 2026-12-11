@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { isCloudflareBuild } from "./scripts/cloudflareConfig.mjs";
 import { FAQ } from "./src/faqItems.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -25,11 +26,11 @@ const faqJsonLd = () => ({
 });
 
 // "@/..." points to src/ (used by the components in src/components/ui).
-// Cloudflare Pages sets CF_PAGES=1 during its builds; main.jsx then skips Vercel Web Analytics.
+// Cloudflare builds (Pages sets CF_PAGES=1, Workers Builds sets WORKERS_CI=1) make main.jsx skip Vercel Web Analytics.
 export default defineConfig({
   plugins: [react(), faqJsonLd()],
   define: {
-    __HOSTED_ON_CLOUDFLARE_PAGES__: JSON.stringify(process.env.CF_PAGES === "1"),
+    __HOSTED_ON_CLOUDFLARE__: JSON.stringify(isCloudflareBuild(process.env)),
   },
   resolve: {
     alias: { "@": path.resolve(root, "src") },

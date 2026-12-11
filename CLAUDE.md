@@ -62,7 +62,7 @@ node scripts/og.mjs       # refaz as imagens de compartilhamento (public/og/)
 | Área interna `/admin` | `src/admin/` (telas, `db.js` para os dados, `dates.js` para vencimentos, `serviceRenewal.js` para renovar, `expiryCalendar.js` para a agenda .ics, `reviewRequest.js` para pedir avaliação) |
 | Envio do lembrete de vencimento | `src/pages/reminderForm.js` (validação) e `src/publicApi/api.js` (envio) |
 | Esquema do banco e políticas de segurança | `supabase/schema.sql` (o que existe hoje); mudanças preparadas e ainda não aplicadas em `supabase/migrations/` |
-| Redirecionamentos, URLs limpas, cache dos arquivos e política de segurança (CSP, por enquanto só em modo relatório) | `vercel.json`; `tests/securityHeaders.test.js` confere o hash do script do tema. Para o Cloudflare Pages, o build gera `dist/_headers` e `dist/_redirects` a partir dele (`scripts/write-cloudflare-config.mjs`) |
+| Redirecionamentos, URLs limpas, cache dos arquivos e política de segurança (CSP, por enquanto só em modo relatório) | `vercel.json`; `tests/securityHeaders.test.js` confere o hash do script do tema. Para o Cloudflare (Pages ou Worker com `wrangler.jsonc`), o build gera `dist/_headers` e `dist/_redirects` a partir dele (`scripts/write-cloudflare-config.mjs`) |
 | Imagens dos projetos de exemplo | `public/exemplos/<pasta>/*.webp` |
 
 `/cidades` e `/cidades/:slug` redirecionam para `/onde-atendemos` em `vercel.json`. Para adicionar um projeto de exemplo, criar a pasta em `public/exemplos/<pasta>/` com `.webp` anonimizados e acrescentar o objeto em `PROJECTS` (`src/content/projects.js`).

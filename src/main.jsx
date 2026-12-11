@@ -9,10 +9,10 @@ import { findArea } from "./content/areas";
 import "./styles.css";
 import { inject, track } from "@vercel/analytics";
 
-// Vercel Web Analytics exists only on Vercel. A Cloudflare Pages build sets CF_PAGES=1 (see vite.config.js);
-// there, Cloudflare Web Analytics, turned on in the Pages dashboard, counts the visits. It has no custom
-// events, so the WhatsApp click event below is not sent on Cloudflare Pages.
-const isVercelAnalyticsAvailable = !__HOSTED_ON_CLOUDFLARE_PAGES__;
+// Vercel Web Analytics exists only on Vercel. A Cloudflare build (CF_PAGES=1 or WORKERS_CI=1, see vite.config.js)
+// skips it; there, Cloudflare Web Analytics counts the visits. It has no custom events, so the WhatsApp
+// click event below is not sent on Cloudflare.
+const isVercelAnalyticsAvailable = !__HOSTED_ON_CLOUDFLARE__;
 
 // Counts each click to WhatsApp (the only contact channel) as a "WhatsApp" event, with the page and
 // the part it came from (section, floating button, menu, footer). A single listener on the whole document.

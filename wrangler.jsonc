@@ -1,0 +1,12 @@
+// Cloudflare Workers Builds runs `npx wrangler deploy` after `npm run build`. This file makes that
+// deploy serve the prerendered dist/ as static assets (with its _headers, _redirects and 404.html)
+// instead of asking wrangler to configure the Vite project by itself, which fails on Vite 5.
+{
+  "name": "rd-engenharia-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

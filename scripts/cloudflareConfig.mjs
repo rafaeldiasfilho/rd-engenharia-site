@@ -10,6 +10,11 @@ export const ERROR_POLICY_DIRECTIVE_MISSING = "ERROR_POLICY_DIRECTIVE_MISSING";
 export const CLOUDFLARE_ANALYTICS_SCRIPT_HOST = "https://static.cloudflareinsights.com";
 export const CLOUDFLARE_ANALYTICS_BEACON_HOST = "https://cloudflareinsights.com";
 
+// Cloudflare Pages sets CF_PAGES=1 and Workers Builds sets WORKERS_CI=1 during a build.
+export function isCloudflareBuild(environment) {
+  return environment.CF_PAGES === "1" || environment.WORKERS_CI === "1";
+}
+
 const POLICY_HEADER_NAMES = ["Content-Security-Policy", "Content-Security-Policy-Report-Only"];
 
 export function convertVercelSourceToCloudflarePath(vercelSource) {
